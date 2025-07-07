@@ -2,7 +2,7 @@ name: Build Electron Packages
 
 on:
   push:
-    branches: builder-target
+    branches: ["**"]
   workflow_dispatch:
 
 jobs:
