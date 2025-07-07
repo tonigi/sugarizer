@@ -2,7 +2,7 @@ name: Build Electron Packages
 
 on:
   push:
-    branches: ["**"]
+    branches: builder-target
   workflow_dispatch:
 
 jobs:
@@ -10,9 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout sugarizer
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
           path: sugarizer
+          ref: builder-target
 
       - name: Checkout sugarizer-electron
         uses: actions/checkout@v3
