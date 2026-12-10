@@ -11,6 +11,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Fixed
 - Fix axis label swapping across chart types in shared mode #2185
 - Speak.activity crashes or breaks when Enter is held after typing text #2182
+- Blank window on unsupported locales #2202
+- Physics: Small shapes continue floating after disabling Water Mode #2200
+- Bug in Human Body when clicking more than once #2208
+- Stopwatch: timer runs slower than real time and stops counting in a background tab #2211
+- Ebook Reader hyperlink is not working in Firefox local #1429
+- Measure: recording date in CSV/PDF export is one month behind #2213
+- Human Body: in a shared Doctor mode, every user sends questions and the leaderboard loses players #2219
+- ColorLab: in a shared activity, other users' color follows their mouse without clicking #2218
+- Opening a Journal entry whose title contains % loads nothing and the Stop button stops working #2223
 
 ## [2.0.0] - 2026-07-17
 ### Added
