@@ -67,7 +67,7 @@ else
 	echo "WARNING: no lockfile for $TARGET, using npm install (not reproducible)"
 	npm install
 fi
-npm run dist -- --config.artifactName='${productName}-${version}-'"$REV"'-${arch}.${ext}'
+npm run dist -- --publish never --config.artifactName='${productName}-${version}-'"$REV"'-${arch}.${ext}'
 cp -r dist/* "$WORK/dist"
 
 runtime=$(( $(date +%s) - start ))
