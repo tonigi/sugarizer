@@ -25,7 +25,8 @@
     "grunt-terser": "~2.0.0",
     "grunt-contrib-jshint": "~2.1.0",
     "grunt-contrib-nodeunit": "~2.1.0",
-    "electron": ">=22.3.25"
+    "electron": ">=22.3.25",
+    "electron-builder": "26.18.0"
   },
   "build": {
     "appId": "org.olpc-france.sugarizer",

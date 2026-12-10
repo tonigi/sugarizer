@@ -2,15 +2,19 @@
 # Build Sugarizer packages with electron-builder from the integration branch.
 # Usage: [REVISION=n] scripts/electron/make-electron.sh <linux|snap|mac|win> [full]
 #   full: skip the grunt minimize step (bigger files, faster build)
-#   Package version = version of .build/branch/package.json + "-$REVISION" (default 1), e.g. 2.0.0-1.
+#   Package version = version of the source package.json + "+toni.$REVISION" (default 1), e.g. 2.0.0+toni.1.
+#   Build metadata after "+" does not change semver ordering, so 2.0.0+toni.1 is not older than 2.0.0.
 #   Bump REVISION for each new build of the same upstream version.
+#   SRC=<dir> overrides the source tree (CI uses its checkout).
+#   Reproducible install: if scripts/electron/package-lock.<target>.json exists it is used with `npm ci`
+#   (electron-builder is pinned in package.json.<target>). Refresh it with `npm install --package-lock-only`.
 # Source: .build/branch (see scripts/make-build-branch.sh). Work dir: .build/electron. Output: .build/electron/dist
 # Adapted from llaske/sugarizer-electron.
 set -e
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 MAIN=$(dirname "$(git -C "$HERE" rev-parse --path-format=absolute --git-common-dir)")
-SRC=$MAIN/.build/branch
+SRC=${SRC:-$MAIN/.build/branch}
 WORK=$MAIN/.build/electron
 TARGET=$1
 [ "$2" = "full" ] && FULL=1
@@ -42,7 +46,7 @@ fi
 
 cp "$HERE/package.json.$TARGET" package.json
 BASE=$(node -p 'require("'"$SRC"'/package.json").version')
-VERSION="$BASE-${REVISION:-1}"
+VERSION="$BASE+toni.${REVISION:-1}"
 node -e 'const f="package.json",p=JSON.parse(require("fs").readFileSync(f));p.version=process.argv[1];require("fs").writeFileSync(f,JSON.stringify(p,null,2))' "$VERSION"
 echo "--- Version $VERSION"
 sed -i -e "s/\({\"id\": \"org.sugarlabs.TurtleBlocksJS\",.*\},\)//" activities.json
@@ -53,8 +57,14 @@ echo --- Create package
 cp "$HERE/entitlements.mac.plist" res
 mkdir -p build/icons
 cp res/icon/electron/icon-512.png build/icons/512x512.png
-npm install --save
-npm install electron-builder --save-dev
+rm -f package-lock.json
+if [ -f "$HERE/package-lock.$TARGET.json" ]; then
+	cp "$HERE/package-lock.$TARGET.json" package-lock.json
+	npm ci
+else
+	echo "WARNING: no lockfile for $TARGET, using npm install (not reproducible)"
+	npm install
+fi
 npm run dist
 cp -r dist/* "$WORK/dist"
 

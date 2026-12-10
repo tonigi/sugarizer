@@ -9,35 +9,30 @@ jobs:
   build-electron:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout sugarizer
+      - name: Checkout sugarizer (build branch)
         uses: actions/checkout@v4
         with:
-          path: sugarizer
-          ref: builder-target
+          path: src
 
-      - name: Checkout sugarizer-electron
-        uses: actions/checkout@v3
+      - uses: actions/setup-node@v4
         with:
-          repository: llaske/sugarizer-electron
-          path: sugarizer-electron
+          node-version: 22
 
-      - name: Build electron packages
+      - name: Build Linux packages
         run: |
-          cd sugarizer-electron
-          chmod +x ./make_electron.sh
-          ./make_electron.sh linux
+          SRC="$GITHUB_WORKSPACE/src" REVISION="${{ github.run_number }}" \
+            src/scripts/electron/make-electron.sh linux
 
       - name: Upload Debian package
         uses: actions/upload-artifact@v4
         with:
           name: sugarizer-deb
-          path: sugarizer-electron/**/*.deb
-          retention-days: 1
+          path: src/.build/electron/dist/*.deb
+          retention-days: 7
 
       - name: Upload AppImage
         uses: actions/upload-artifact@v4
         with:
           name: sugarizer-appimage
-          path: sugarizer-electron/**/*.AppImage
-          retention-days: 1
-          
+          path: src/.build/electron/dist/*.AppImage
+          retention-days: 7
