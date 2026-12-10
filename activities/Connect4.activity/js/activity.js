@@ -11,7 +11,12 @@ define(["sugar-web/activity/activity", "sugar-web/env", "sugar-web/graphics/pres
 		var BOARD_COLOR = "#2457b8";
 		var BOARD_EDGE = "#173a82";
 		var BACKGROUND = "#c0c0c0";
-		var AI_DEPTH = 5;
+		// Computer strength: search depth, and chance of playing a random column instead of the best one
+		var LEVELS = [
+			{name: "LevelEasy", depth: 2, blunder: 0.3},
+			{name: "LevelMedium", depth: 4, blunder: 0},
+			{name: "LevelHard", depth: 6, blunder: 0}
+		];
 		var COLUMN_ORDER = [3, 2, 4, 1, 5, 0, 6];
 		var BUNDLE_ID = "org.sugarlabs.Connect4Activity";
 
@@ -28,6 +33,7 @@ define(["sugar-web/activity/activity", "sugar-web/env", "sugar-web/graphics/pres
 		var animation = null;	// {row, col, player, start}
 		var hoverCol = -1;
 		var aiTimer = null;
+		var level = 1;		// index in LEVELS
 
 		// --- Board logic ---
 		function emptyBoard() {
@@ -137,7 +143,9 @@ define(["sugar-web/activity/activity", "sugar-web/env", "sugar-web/graphics/pres
 		}
 
 		function chooseAIMove(p) {
+			var depth = LEVELS[level].depth;
 			var scores = [];
+			var legal = [];
 			var best = -Infinity;
 			for (var c = 0; c < COLS; c++) {
 				var r = dropRow(board, c);
@@ -145,11 +153,15 @@ define(["sugar-web/activity/activity", "sugar-web/env", "sugar-web/graphics/pres
 					scores.push(null);
 					continue;
 				}
+				legal.push(c);
 				board[r][c] = p;
-				var s = winAt(board, r, c, p) ? 1000 + AI_DEPTH : -negamax(board, AI_DEPTH - 1, -Infinity, Infinity, 3 - p);
+				var s = winAt(board, r, c, p) ? 1000 + depth : -negamax(board, depth - 1, -Infinity, Infinity, 3 - p);
 				board[r][c] = 0;
 				scores.push(s);
 				if (s > best) { best = s; }
+			}
+			if (Math.random() < LEVELS[level].blunder) {
+				return legal[Math.floor(Math.random() * legal.length)];
 			}
 			var candidates = [];
 			for (c = 0; c < COLS; c++) {
@@ -160,9 +172,51 @@ define(["sugar-web/activity/activity", "sugar-web/env", "sugar-web/graphics/pres
 			return candidates[Math.floor(Math.random() * candidates.length)];
 		}
 
+		// --- Sounds ---
+		var applauseSound = new Audio("audio/applause.mp3");
+		var booSound = new Audio("audio/disappointed.mp3");
+		var soundTimer = null;
+
+		function playSound(sound) {
+			try {
+				sound.currentTime = 0;
+				var result = sound.play();
+				if (result && result.catch) {
+					result.catch(function () {});	// autoplay blocked: stay silent
+				}
+			} catch (e) {}
+		}
+
+		// Applause for a win, a boo for a loss, nothing for a draw. In two-player mode someone always wins.
+		function playEndSound(p, row) {
+			var win;
+			if (p === 3) {
+				return;
+			}
+			if (mode === "ai") {
+				win = (p === 1);
+			} else if (mode === "net") {
+				win = (p === myPlayer);
+			} else {
+				win = true;
+			}
+			// Let the winning disc land first
+			clearTimeout(soundTimer);
+			soundTimer = setTimeout(function () {
+				playSound(win ? applauseSound : booSound);
+			}, 180 + 70 * row);
+		}
+
+		function stopSounds() {
+			clearTimeout(soundTimer);
+			applauseSound.pause();
+			booSound.pause();
+		}
+
 		// --- Moves ---
 		function newGame() {
 			clearTimeout(aiTimer);
+			stopSounds();
 			board = emptyBoard();
 			turn = 1;
 			over = 0;
@@ -191,6 +245,9 @@ define(["sugar-web/activity/activity", "sugar-web/env", "sugar-web/graphics/pres
 				over = 3;
 			} else {
 				turn = 3 - p;
+			}
+			if (over) {
+				playEndSound(over, row);
 			}
 			requestDraw();
 			scheduleAI();
@@ -439,6 +496,10 @@ define(["sugar-web/activity/activity", "sugar-web/env", "sugar-web/graphics/pres
 			modeButton.classList.toggle("two-players", mode === "two");
 			modeButton.title = l10n.get(mode === "two" ? "ModeTwo" : "ModeComputer");
 			modeButton.style.display = (mode === "net") ? "none" : "";
+			var levelButton = document.getElementById("level-button");
+			levelButton.className = "toolbutton level-" + (level + 1);
+			levelButton.title = l10n.get("LevelTitle", {level: l10n.get(LEVELS[level].name)});
+			levelButton.style.display = (mode === "ai") ? "" : "none";
 			document.getElementById("restart-button").title = l10n.get("NewGame");
 		}
 
@@ -450,6 +511,12 @@ define(["sugar-web/activity/activity", "sugar-web/env", "sugar-web/graphics/pres
 		document.getElementById("mode-button").addEventListener("click", function () {
 			setMode(mode === "ai" ? "two" : "ai");
 			newGame();
+		});
+
+		// Takes effect from the computer's next move; the game in progress is kept
+		document.getElementById("level-button").addEventListener("click", function () {
+			level = (level + 1) % LEVELS.length;
+			updateToolbar();
 		});
 
 		document.getElementById("restart-button").addEventListener("click", function () {
@@ -559,6 +626,7 @@ define(["sugar-web/activity/activity", "sugar-web/env", "sugar-web/graphics/pres
 		document.getElementById("stop-button").addEventListener("click", function () {
 			var data = serializeState();
 			data.mode = (mode === "net") ? "two" : mode;
+			data.level = level;
 			activity.getDatastoreObject().setDataAsText(JSON.stringify(data));
 			activity.getDatastoreObject().save(function () {});
 		});
@@ -590,6 +658,9 @@ define(["sugar-web/activity/activity", "sugar-web/env", "sugar-web/graphics/pres
 				activity.getDatastoreObject().loadAsText(function (error, metadata, data) {
 					if (error == null && data != null) {
 						data = JSON.parse(data);
+						if (data.level >= 0 && data.level < LEVELS.length) {
+							level = data.level;
+						}
 						setMode(data.mode === "two" ? "two" : "ai");
 						restoreState(data);
 						scheduleAI();

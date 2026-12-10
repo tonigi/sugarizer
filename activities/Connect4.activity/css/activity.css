@@ -20,6 +20,18 @@ body {
   background-image: url(../icons/players.svg);
 }
 
+#main-toolbar #level-button.level-1 {
+  background-image: url(../icons/level-1.svg);
+}
+
+#main-toolbar #level-button.level-2 {
+  background-image: url(../icons/level-2.svg);
+}
+
+#main-toolbar #level-button.level-3 {
+  background-image: url(../icons/level-3.svg);
+}
+
 #main-toolbar #restart-button {
   background-image: url(../icons/restart-game.svg);
 }

@@ -14,6 +14,10 @@
 	"ModeComputer": "Play against the computer",
 	"ModeTwo": "Play with two players",
 	"NewGame": "New game",
+	"LevelTitle": "Difficulty: {{level}}",
+	"LevelEasy": "Easy",
+	"LevelMedium": "Medium",
+	"LevelHard": "Hard",
 	"TutoPrev": "Prev",
 	"TutoNext": "Next",
 	"TutoEnd": "End",
@@ -25,6 +29,8 @@
 	"TutoNetworkContent": "Click here to share the activity so another user on the network can play with you",
 	"TutoModeTitle": "Players",
 	"TutoModeContent": "Switch between playing against the computer and playing with two players on the same screen",
+	"TutoLevelTitle": "Difficulty",
+	"TutoLevelContent": "Click here to change how strongly the computer plays: easy, medium or hard. The change applies from its next move",
 	"TutoRestartTitle": "New game",
 	"TutoRestartContent": "Click here to clear the board and start a new game"
 }
