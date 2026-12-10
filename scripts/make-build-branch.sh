@@ -20,7 +20,13 @@ main() {
 	git reset -q --hard dev
 	for f in $FEATURES; do
 		echo "merging $f"
-		git merge --no-ff --no-edit "$f" || { echo "conflict in $f: resolve, commit, rerun (rerere remembers)"; exit 1; }
+		if ! git merge --no-ff --no-edit "$f"; then
+			# rerere may already have replayed a recorded resolution: stage it and commit
+			if git rerere remaining | grep -q .; then
+				echo "conflict in $f: resolve, commit, rerun (rerere remembers)"; exit 1
+			fi
+			git add -u && git commit --no-edit
+		fi
 	done
 	if [ "$1" = "--push" ]; then
 		git push --force-with-lease tonigi "$BUILD"
