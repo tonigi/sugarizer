@@ -39,7 +39,8 @@ rm -f activities/Scratch.activity/index.html-e
 
 if [ -z "$FULL" ]; then
 	echo --- Minimize
-	npm install grunt grunt-contrib-jshint grunt-contrib-nodeunit grunt-terser
+	# --ignore-scripts: skip native builds of root devDependencies (canvas needs cairo); grunt does not use them
+	npm install --no-save --ignore-scripts grunt grunt-contrib-jshint grunt-contrib-nodeunit grunt-terser
 	npx grunt -v
 	rm -rf node_modules
 fi

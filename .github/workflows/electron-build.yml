@@ -28,11 +28,11 @@ jobs:
         with:
           name: sugarizer-deb
           path: src/.build/electron/dist/*.deb
-          retention-days: 7
+          retention-days: 1
 
       - name: Upload AppImage
         uses: actions/upload-artifact@v4
         with:
           name: sugarizer-appimage
           path: src/.build/electron/dist/*.AppImage
-          retention-days: 7
+          retention-days: 1
