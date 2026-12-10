@@ -15,7 +15,7 @@ How to build and deploy the fork (`tonigi/sugarizer`). Branch roles are in `CLAU
 ## Build
 
 1. `scripts/make-build-branch.sh [--push]` fetches `origin` and `tonigi`, resets `.build/branch` to `origin/dev` and merges every branch in `FEATURES` (edit that list in the script when adding a feature). `--push` force-pushes with lease to `tonigi`.
-2. `.build/branch/scripts/electron/make-electron.sh <linux|snap|mac|win> [full]` copies `.build/branch` to `.build/electron`, minimizes with grunt (skipped by `full`), and runs electron-builder. Output: `.build/electron/dist`. The package version is the root `package.json` version plus a revision suffix (`2.0.0-1`); set `REVISION=2` for the next build of the same version.
+2. `.build/branch/scripts/electron/make-electron.sh <linux|snap|mac|win> [full]` copies `.build/branch` to `.build/electron`, minimizes with grunt (skipped by `full`), and runs electron-builder. Output: `.build/electron/dist`. The package version is the root `package.json` version; a revision goes in the file name (`Sugarizer-2.0.0-toni.1-x64.AppImage`) because electron-builder drops semver build metadata. Set `REVISION=2` for the next build of the same version.
 3. To try the app without packaging: `cd .build/branch && npm install && npm start`.
 
 ## Update a remote installation

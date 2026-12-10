@@ -2,8 +2,8 @@
 # Build Sugarizer packages with electron-builder from the integration branch.
 # Usage: [REVISION=n] scripts/electron/make-electron.sh <linux|snap|mac|win> [full]
 #   full: skip the grunt minimize step (bigger files, faster build)
-#   Package version = version of the source package.json + "+toni.$REVISION" (default 1), e.g. 2.0.0+toni.1.
-#   Build metadata after "+" does not change semver ordering, so 2.0.0+toni.1 is not older than 2.0.0.
+#   Package version = version of the source package.json (e.g. 2.0.0). electron-builder drops semver
+#   build metadata ("+toni.1"), so the revision goes in the file name instead: Sugarizer-2.0.0-toni.1-x64.AppImage.
 #   Bump REVISION for each new build of the same upstream version.
 #   SRC=<dir> overrides the source tree (CI uses its checkout).
 #   Reproducible install: if scripts/electron/package-lock.<target>.json exists it is used with `npm ci`
@@ -46,9 +46,10 @@ fi
 
 cp "$HERE/package.json.$TARGET" package.json
 BASE=$(node -p 'require("'"$SRC"'/package.json").version')
-VERSION="$BASE+toni.${REVISION:-1}"
+VERSION="$BASE"
+REV="toni.${REVISION:-1}"
 node -e 'const f="package.json",p=JSON.parse(require("fs").readFileSync(f));p.version=process.argv[1];require("fs").writeFileSync(f,JSON.stringify(p,null,2))' "$VERSION"
-echo "--- Version $VERSION"
+echo "--- Version $VERSION (file name revision $REV)"
 sed -i -e "s/\({\"id\": \"org.sugarlabs.TurtleBlocksJS\",.*\},\)//" activities.json
 sed -i -e "s/\({\"id\": \"org.somosazucar.JappyActivity\",.*\},\)//" activities.json
 rm -f activities.json-e
@@ -65,7 +66,7 @@ else
 	echo "WARNING: no lockfile for $TARGET, using npm install (not reproducible)"
 	npm install
 fi
-npm run dist
+npm run dist -- --config.artifactName='${productName}-${version}-'"$REV"'-${arch}.${ext}'
 cp -r dist/* "$WORK/dist"
 
 runtime=$(( $(date +%s) - start ))
