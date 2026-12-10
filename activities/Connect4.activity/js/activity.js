@@ -496,10 +496,12 @@ define(["sugar-web/activity/activity", "sugar-web/env", "sugar-web/graphics/pres
 			modeButton.classList.toggle("two-players", mode === "two");
 			modeButton.title = l10n.get(mode === "two" ? "ModeTwo" : "ModeComputer");
 			modeButton.style.display = (mode === "net") ? "none" : "";
-			var levelButton = document.getElementById("level-button");
-			levelButton.className = "toolbutton level-" + (level + 1);
-			levelButton.title = l10n.get("LevelTitle", {level: l10n.get(LEVELS[level].name)});
-			levelButton.style.display = (mode === "ai") ? "" : "none";
+			for (var i = 0; i < LEVELS.length; i++) {
+				var levelButton = document.getElementById("level-" + (i + 1) + "-button");
+				levelButton.classList.toggle("active", i === level);
+				levelButton.title = l10n.get("LevelTitle", {level: l10n.get(LEVELS[i].name)});
+				levelButton.style.display = (mode === "ai") ? "" : "none";
+			}
 			document.getElementById("restart-button").title = l10n.get("NewGame");
 		}
 
@@ -514,9 +516,11 @@ define(["sugar-web/activity/activity", "sugar-web/env", "sugar-web/graphics/pres
 		});
 
 		// Takes effect from the computer's next move; the game in progress is kept
-		document.getElementById("level-button").addEventListener("click", function () {
-			level = (level + 1) % LEVELS.length;
-			updateToolbar();
+		LEVELS.forEach(function (unused, i) {
+			document.getElementById("level-" + (i + 1) + "-button").addEventListener("click", function () {
+				level = i;
+				updateToolbar();
+			});
 		});
 
 		document.getElementById("restart-button").addEventListener("click", function () {

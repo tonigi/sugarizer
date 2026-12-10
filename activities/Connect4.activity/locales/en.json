@@ -30,7 +30,7 @@
 	"TutoModeTitle": "Players",
 	"TutoModeContent": "Switch between playing against the computer and playing with two players on the same screen",
 	"TutoLevelTitle": "Difficulty",
-	"TutoLevelContent": "Click here to change how strongly the computer plays: easy, medium or hard. The change applies from its next move",
+	"TutoLevelContent": "Use these three buttons to choose how strongly the computer plays: easy, medium or hard. The highlighted one is the current level, and a change applies from the computer's next move",
 	"TutoRestartTitle": "New game",
 	"TutoRestartContent": "Click here to clear the board and start a new game"
 }

@@ -26,7 +26,7 @@ define(["l10n"], function (l10n) {
 				intro: l10n.get("TutoModeContent")
 			},
 			{
-				element: "#level-button",
+				element: "#level-1-button",
 				position: "bottom",
 				title: l10n.get("TutoLevelTitle"),
 				intro: l10n.get("TutoLevelContent")

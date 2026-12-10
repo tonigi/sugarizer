@@ -20,15 +20,15 @@ body {
   background-image: url(../icons/players.svg);
 }
 
-#main-toolbar #level-button.level-1 {
+#main-toolbar #level-1-button {
   background-image: url(../icons/level-1.svg);
 }
 
-#main-toolbar #level-button.level-2 {
+#main-toolbar #level-2-button {
   background-image: url(../icons/level-2.svg);
 }
 
-#main-toolbar #level-button.level-3 {
+#main-toolbar #level-3-button {
   background-image: url(../icons/level-3.svg);
 }
 
