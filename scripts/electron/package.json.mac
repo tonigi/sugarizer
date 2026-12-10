@@ -1,0 +1,54 @@
+{
+  "name": "Sugarizer",
+  "version": "1.9.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder -m"
+  },
+  "repository": "https://github.com/llaske/sugarizer",
+  "author": "Lionel Laské <lionel@sugarizer.org>",
+  "description": "The leading learning platform for children",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "requirejs": "~2.3.5",
+    "normalize-url": "~4.5.1",
+    "hosted-git-info": "~2.8.9",
+    "tmp": "~0.1.0",
+    "axios": "^0.27.2",
+    "i18next": "~20.3.1",
+    "ini": "~1.3.6"
+  },
+  "devDependencies": {
+    "grunt": "~1.6.0",
+    "terser": "~5.16.0",
+    "grunt-terser": "~2.0.0",
+    "grunt-contrib-jshint": "~2.1.0",
+    "grunt-contrib-nodeunit": "~2.1.0",
+    "electron": ">=22.3.25"
+  },
+  "build": {
+    "appId": "org.olpc-france.sugarizer",
+    "copyright": "Copyright © 2013-2025, Lionel Laské, Sugar Labs Inc. and Contributors",
+    "productName": "Sugarizer",
+    "electronVersion": "22.3.25",
+    "mac": {
+      "category": "public.app-category.education",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "res/entitlements.mac.plist",
+      "timestamp": "none",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Please give us access to your microphone, need for Record activity",
+        "NSCameraUsageDescription": "Please give us access to your camera, need for Record activity and QRCode scanner",
+        "com.apple.security.device.audio-input": true,
+        "com.apple.security.device.camera": true
+      }
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    }
+  }
+}

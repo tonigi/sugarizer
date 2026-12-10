@@ -1,23 +1,24 @@
 #!/bin/sh
 # Rebuild the disposable integration branch: upstream dev + all feature branches.
 # Usage: scripts/make-build-branch.sh [--push]
-# Run from the main checkout; the build branch lives in the ../sugarizer-build worktree.
+# The build branch lives in the .build/branch worktree of the main checkout (git-ignored).
 # Never commit on the build branch: it is thrown away and recreated on every run.
 set -e
 
 BUILD=disposable-build-branch-dev
-WT=../sugarizer-build
+MAIN=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+WT=$MAIN/.build/branch
 FEATURES="feat/ci-electron-build feat/hangman feat/typingtutor feat/voicedebug feat/italian-locale feat/connect4 fix/i18next-fallback fix/mazeweb-duplicate-player-spawn"
 
 main() {
+	cd "$MAIN"
 	git config rerere.enabled true
 	git fetch origin
 	git fetch tonigi
-	git branch -f dev origin/dev 2>/dev/null || git fetch origin dev:dev
-	[ -d "$WT" ] || git worktree add "$WT" -B "$BUILD" dev
+	[ -d "$WT" ] || git worktree add "$WT" -B "$BUILD" origin/dev
 	cd "$WT"
 	git switch -q "$BUILD"
-	git reset -q --hard dev
+	git reset -q --hard origin/dev
 	for f in $FEATURES; do
 		echo "merging $f"
 		if ! git merge --no-ff --no-edit "$f"; then
