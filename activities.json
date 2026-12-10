@@ -63,5 +63,6 @@
 	{"id": "org.sugarlabs.ChartActivity", "name": "Chart", "version": 1, "directory": "activities/Chart.activity", "icon": "activity/activity-icon.svg", "favorite": true, "activityId": null},
 	{"id": "org.sugarlabs.Stickman", "name": "Stickman", "version": 1, "directory": "activities/Stickman.activity", "icon": "activity/activity-icon.svg", "favorite": true, "activityId": null},
 	{"id": "org.sugarlabs.ColorLab","name": "ColorLab","version": 1,"directory": "activities/ColorLab.activity","icon": "activity/activity-icon.svg","favorite": true,"activityId": null},
-	{"id": "org.sugarlabs.VoiceDebug", "name": "Voice Debug", "version": 1, "directory": "activities/VoiceDebug.activity", "icon": "activity/activity-icon.svg", "favorite": false, "activityId": null}
+	{"id": "org.sugarlabs.VoiceDebug", "name": "Voice Debug", "version": 1, "directory": "activities/VoiceDebug.activity", "icon": "activity/activity-icon.svg", "favorite": false, "activityId": null},
+	{"id": "org.sugarlabs.Connect4Activity", "name": "Connect 4", "version": 1, "directory": "activities/Connect4.activity", "icon": "activity/activity-icon.svg", "favorite": true, "activityId": null}
 ]
