@@ -2,7 +2,7 @@ name: Build Electron Packages
 
 on:
   push:
-    branches: [toni-dev]
+    branches: [disposable-build-branch-dev]
   workflow_dispatch:
 
 jobs:
