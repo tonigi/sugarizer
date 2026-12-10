@@ -1,7 +1,9 @@
 #!/bin/bash
 # Build Sugarizer packages with electron-builder from the integration branch.
-# Usage: scripts/electron/make-electron.sh <linux|snap|mac|win> [full]
+# Usage: [REVISION=n] scripts/electron/make-electron.sh <linux|snap|mac|win> [full]
 #   full: skip the grunt minimize step (bigger files, faster build)
+#   Package version = version of .build/branch/package.json + "-$REVISION" (default 1), e.g. 2.0.0-1.
+#   Bump REVISION for each new build of the same upstream version.
 # Source: .build/branch (see scripts/make-build-branch.sh). Work dir: .build/electron. Output: .build/electron/dist
 # Adapted from llaske/sugarizer-electron.
 set -e
@@ -39,6 +41,10 @@ if [ -z "$FULL" ]; then
 fi
 
 cp "$HERE/package.json.$TARGET" package.json
+BASE=$(node -p 'require("'"$SRC"'/package.json").version')
+VERSION="$BASE-${REVISION:-1}"
+node -e 'const f="package.json",p=JSON.parse(require("fs").readFileSync(f));p.version=process.argv[1];require("fs").writeFileSync(f,JSON.stringify(p,null,2))' "$VERSION"
+echo "--- Version $VERSION"
 sed -i -e "s/\({\"id\": \"org.sugarlabs.TurtleBlocksJS\",.*\},\)//" activities.json
 sed -i -e "s/\({\"id\": \"org.somosazucar.JappyActivity\",.*\},\)//" activities.json
 rm -f activities.json-e
