@@ -22,7 +22,7 @@ Everything is built from `toni-dev`, the fork's default branch. It is an ordinar
 
 ## CI
 
-`.github/workflows/electron-build.yml` builds the Linux `.deb` and AppImage on every push to `toni-dev` (or manually via workflow_dispatch) and keeps them as artifacts for 1 day. The upstream dev.sugarizer.org deploy workflow (`main.yml`) is removed on this branch; if a sync with upstream reports a modify/delete conflict on it, keep it deleted (`git rm .github/workflows/main.yml`).
+`.github/workflows/electron-build.yml` builds the Linux `.deb` and AppImage on every push to `toni-dev` and keeps them as artifacts for 1 day. Pushes build without minification (`make-electron.sh linux full`, a few minutes); for a smaller release package run the workflow manually (Actions -> Build Electron Packages -> Run workflow) with "minify" ticked, which adds about 5 minutes. npm and Electron downloads are cached between runs. The upstream dev.sugarizer.org deploy workflow (`main.yml`) is removed on this branch; if a sync with upstream reports a modify/delete conflict on it, keep it deleted (`git rm .github/workflows/main.yml`).
 
 ## Update a remote installation
 
