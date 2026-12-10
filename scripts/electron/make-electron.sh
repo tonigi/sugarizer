@@ -8,13 +8,13 @@
 #   SRC=<dir> overrides the source tree (CI uses its checkout).
 #   Reproducible install: if scripts/electron/package-lock.<target>.json exists it is used with `npm ci`
 #   (electron-builder is pinned in package.json.<target>). Refresh it with `npm install --package-lock-only`.
-# Source: .build/branch (see scripts/make-build-branch.sh). Work dir: .build/electron. Output: .build/electron/dist
+# Source: the checkout this script lives in (normally toni-dev). Work dir: .build/electron. Output: .build/electron/dist
 # Adapted from llaske/sugarizer-electron.
 set -e
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 MAIN=$(dirname "$(git -C "$HERE" rev-parse --path-format=absolute --git-common-dir)")
-SRC=${SRC:-$MAIN/.build/branch}
+SRC=${SRC:-$(git -C "$HERE" rev-parse --show-toplevel)}
 WORK=$MAIN/.build/electron
 TARGET=$1
 [ "$2" = "full" ] && FULL=1
@@ -22,7 +22,7 @@ case "$TARGET" in
 	mac|win|snap|linux) ;;
 	*) echo "ERROR: provide an output target: linux, snap, mac or win"; exit 1 ;;
 esac
-[ -d "$SRC" ] || { echo "ERROR: $SRC missing, run scripts/make-build-branch.sh first"; exit 1; }
+[ -d "$SRC" ] || { echo "ERROR: source tree $SRC missing"; exit 1; }
 
 start=$(date +%s)
 echo --- Init
